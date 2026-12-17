@@ -455,6 +455,18 @@ export class ClipboardCardController {
       },
       { capture: true, signal: keyAc.signal }
     );
+    window.setTimeout(() => {
+      if (keyAc.signal.aborted) return;
+      window.addEventListener(
+        "pointerdown",
+        (ev) => {
+          if (ev.button !== 0 && ev.pointerType === "mouse") return;
+          if (ev.composedPath().includes(host)) return;
+          this.hide();
+        },
+        { capture: true, signal: keyAc.signal }
+      );
+    }, 0);
 
     if (this.config.autoAnswerOnCopy) {
       triggerAction(this.config.defaultAction);

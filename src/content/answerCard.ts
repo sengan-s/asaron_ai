@@ -654,7 +654,7 @@ export class AnswerCardController {
     // Draggable header
     this.setupDrag(header, card);
 
-    // Esc to close
+    // Esc or normal outside click to close
     const keyAc = new AbortController();
     this.keyAc = keyAc;
     window.addEventListener(
@@ -664,6 +664,26 @@ export class AnswerCardController {
       },
       { capture: true, signal: keyAc.signal }
     );
+    window.setTimeout(() => {
+      if (keyAc.signal.aborted) return;
+      window.addEventListener(
+        "pointerdown",
+        (ev) => {
+          if (ev.button !== 0 && ev.pointerType === "mouse") return;
+          const path = ev.composedPath();
+          if (
+            path.some(
+              (node) =>
+                node === host || (node instanceof HTMLElement && node.tagName === "ASARON-OVERLAY")
+            )
+          ) {
+            return;
+          }
+          this.close();
+        },
+        { capture: true, signal: keyAc.signal }
+      );
+    }, 0);
 
     shadow.append(style, card);
     document.documentElement.appendChild(host);
