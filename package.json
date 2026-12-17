@@ -7,6 +7,10 @@
   "scripts": {
     "dev": "vite",
     "build": "node scripts/build.mjs",
+    "build:firefox": "node scripts/build.mjs --firefox",
+    "lint:firefox": "web-ext lint --source-dir dist-firefox",
+    "test:firefox": "node scripts/firefox-smoke.mjs",
+    "package:firefox": "web-ext build --source-dir dist-firefox --artifacts-dir web-ext-artifacts --overwrite-dest",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "server": "tsx server/index.ts"
@@ -23,6 +27,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.0",
     "@types/chrome": "^0.0.315",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "@types/turndown": "^5.0.5",
@@ -33,6 +38,7 @@
     "tsx": "^4.19.3",
     "typescript": "^5.8.2",
     "vite": "^6.2.0",
-    "vitest": "^3.1.1"
+    "vitest": "^3.1.1",
+    "web-ext": "^10.10.0"
   }
 }
