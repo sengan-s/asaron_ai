@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Code2, Eye } from "lucide-react";
 import type { ArtifactPayload } from "../../shared/protocol";
+import { IS_FIREFOX } from "../../shared/platform";
+import { StaticArtifactPreview } from "../../components/ArtifactPreview";
 import "../../styles/app.css";
 
 const ACTIVE_ARTIFACT_KEY = "asaron_active_artifact_v1";
@@ -19,7 +21,7 @@ function ArtifactsPage() {
   }, []);
 
   const postArtifact = () => {
-    if (!artifact || !iframeRef.current?.contentWindow) return;
+    if (IS_FIREFOX || !artifact || !iframeRef.current?.contentWindow) return;
     iframeRef.current.contentWindow.postMessage(
       {
         type: "render-artifact",
@@ -50,7 +52,8 @@ function ArtifactsPage() {
         <div>
           <h1 className="text-sm font-semibold">{artifact.title}</h1>
           <p className="text-[11px] text-slate-400">
-            Sandboxed {artifact.language.toUpperCase()} preview (isolated MV3 sandbox)
+            Sandboxed {artifact.language.toUpperCase()} preview
+            {IS_FIREFOX ? " (static preview; scripts and external resources are disabled)" : " (isolated MV3 sandbox)"}
           </p>
         </div>
 
@@ -79,6 +82,7 @@ function ArtifactsPage() {
       </header>
 
       {tab === "preview" ? (
+        IS_FIREFOX ? <StaticArtifactPreview artifact={artifact} /> :
         <iframe
           ref={iframeRef}
           onLoad={postArtifact}

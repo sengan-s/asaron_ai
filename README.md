@@ -26,3 +26,22 @@ npm.cmd run build
 1. Run `npm.cmd run build` to produce `dist/`.
 2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `f:\wkspc\ai-sidebar-extension\dist`.
 3. Configure API keys in the extension's **Options** page (Direct BYOK) or copy `server\.env.example` to `server\.env` and run `run-backend.bat`.
+## Firefox desktop (142 or later)
+
+Run `npm ci` and `npm run build:firefox` from the repository root.
+In Firefox, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**,
+and select `dist-firefox/manifest.json`. Repeat after restarting Firefox.
+
+Settings opens on first install. Direct BYOK and Gemini 3.5 Flash Lite are selected by default.
+Enter your own Gemini API key in Settings. Firefox saves it locally.
+**Automatic answers are enabled by default.** Copied webpage text and supported search
+queries can be sent to the selected provider and count against your quota. Disable
+auto-answer on copy and the search answer card in Settings before entering a key
+if you prefer manual requests.
+
+Click Asaron in the extensions menu for the native sidebar or press Alt+Shift+S on a
+regular webpage for the floating sidebar. Firefox artifact previews are static.
+
+After building, run `npm run lint:firefox`, `npm run test:firefox` (isolated profile,
+mock Gemini response, optional `FIREFOX_BINARY` path), or `npm run package:firefox`
+to create an unsigned ZIP in `web-ext-artifacts/`.

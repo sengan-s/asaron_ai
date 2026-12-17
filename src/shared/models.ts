@@ -1,3 +1,5 @@
+import { IS_FIREFOX } from "./platform";
+
 export type ProviderMode = "backend" | "byok";
 
 export type ProviderId = "backend" | "openai" | "gemini" | "anthropic" | "ollama";
@@ -87,7 +89,7 @@ export interface ExtensionSettings {
 }
 
 export const DEFAULT_SETTINGS: ExtensionSettings = {
-  providerMode: "backend",
+  providerMode: IS_FIREFOX ? "byok" : "backend",
   backendUrl: "http://localhost:8787",
   backendAuthToken: "",
   byokBaseUrl: "https://api.openai.com/v1",

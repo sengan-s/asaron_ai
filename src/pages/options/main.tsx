@@ -219,14 +219,21 @@ function OptionsApp() {
                 />
               </div>
               <div>
-                <label className="block text-xs text-slate-300">Google Gemini API Key</label>
+                <label htmlFor="gemini-api-key" className="block text-xs text-slate-300">Google Gemini API Key</label>
                 <input
+                  id="gemini-api-key"
                   type="password"
+                  autoComplete="off"
+                  spellCheck={false}
                   value={settings.geminiApiKey}
                   onChange={(e) => handleChange({ geminiApiKey: e.target.value })}
                   placeholder="AIza..."
                   className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs"
                 />
+                <p className="mt-1 text-[11px] text-slate-400">
+                  <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="text-violet-300 underline">Get a Gemini API key</a>.
+                  {" "}Saved automatically in this browser profile. Use Gemini 3.5 Flash Lite with a free-tier project.
+                </p>
               </div>
               <div>
                 <label className="block text-xs text-slate-300">Anthropic API Key</label>

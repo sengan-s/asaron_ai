@@ -10,64 +10,51 @@ import {
 } from "../shared/protocol";
 import { captureAndCropVisibleTab } from "./crop";
 import { selectProviderForRequest } from "./providers/router";
+import { openSidePanelForWindow, setupSidePanelBehavior } from "./sidebar";
+import { IS_FIREFOX } from "../shared/platform";
 
 const PENDING_ACTION_KEY = "asaron_pending_action_v1";
 const ACTIVE_ARTIFACT_KEY = "asaron_active_artifact_v1";
 
-function setupSidePanelBehavior(): void {
-  if (chrome.sidePanel?.setPanelBehavior) {
-    chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
-  }
-}
-
 function registerContextMenus(): void {
   if (!chrome.contextMenus) return;
-  const ignoreLastError = () => {
-    void chrome.runtime.lastError;
-  };
-  chrome.contextMenus.removeAll(() => {
-    void chrome.runtime.lastError;
+  void chrome.contextMenus.removeAll().then(() => {
     chrome.contextMenus.create(
       {
         id: "asaron-summarize-page",
         title: "Asaron: Summarize this page",
         contexts: ["page"]
-      },
-      ignoreLastError
+      }
     );
     chrome.contextMenus.create(
       {
         id: "asaron-explain-selection",
         title: "Asaron: Explain selection",
         contexts: ["selection"]
-      },
-      ignoreLastError
+      }
     );
     chrome.contextMenus.create(
       {
         id: "asaron-rewrite-selection",
         title: "Asaron: Improve writing",
         contexts: ["selection"]
-      },
-      ignoreLastError
+      }
     );
     chrome.contextMenus.create(
       {
         id: "asaron-translate-selection",
         title: "Asaron: Translate selection",
         contexts: ["selection"]
-      },
-      ignoreLastError
+      }
     );
     chrome.contextMenus.create(
       {
         id: "asaron-ocr-region",
         title: "Asaron: Capture & OCR region",
         contexts: ["page"]
-      },
-      ignoreLastError
+      }
     );
-  });
+  }).catch(() => {});
 }
 
 async function setPendingAction(action: PendingAction): Promise<void> {
@@ -81,18 +68,6 @@ async function getPendingAction(): Promise<PendingAction | null> {
 
 async function clearPendingAction(): Promise<void> {
   await chrome.storage.local.remove(PENDING_ACTION_KEY);
-}
-
-async function openSidePanelForWindow(windowId?: number): Promise<boolean> {
-  if (!chrome.sidePanel?.open) return false;
-  try {
-    const targetWindowId =
-      windowId ?? (await chrome.windows.getCurrent()).id ?? chrome.windows.WINDOW_ID_CURRENT;
-    await chrome.sidePanel.open({ windowId: targetWindowId });
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 async function getActiveTab(): Promise<chrome.tabs.Tab | null> {
@@ -120,9 +95,11 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
-chrome.runtime.onInstalled.addListener(() => {
-  setupSidePanelBehavior();
+chrome.runtime.onInstalled.addListener((details) => {
   registerContextMenus();
+  if (IS_FIREFOX && details.reason === "install") {
+    void chrome.runtime.openOptionsPage();
+  }
 });
 
 setupSidePanelBehavior();
@@ -138,9 +115,7 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
     }
 
     // Open side panel synchronously while the context-menu user gesture is active
-    if (tab.windowId != null && chrome.sidePanel?.open) {
-      chrome.sidePanel.open({ windowId: tab.windowId }).catch(() => {});
-    }
+    void openSidePanelForWindow(tab.windowId);
 
     let action: PendingAction | null = null;
     if (info.menuItemId === "asaron-summarize-page") {
@@ -236,8 +211,9 @@ chrome.runtime.onMessage.addListener(
           return { ok: true, data: { imageDataUrl: dataUrl } };
         }
         case "DISPATCH_ACTION": {
+          const opening = openSidePanelForWindow(sender.tab?.windowId);
           await setPendingAction(message.action);
-          const opened = await openSidePanelForWindow(sender.tab?.windowId);
+          const opened = await opening;
           if (!opened && sender.tab?.id != null) {
             await chrome.tabs
               .sendMessage(sender.tab.id, { type: "OPEN_FLOATING_SIDEBAR" } satisfies RuntimeMessage)
@@ -246,8 +222,9 @@ chrome.runtime.onMessage.addListener(
           return { ok: true, data: true };
         }
         case "OPEN_SIDEPANEL": {
+          const opening = openSidePanelForWindow(sender.tab?.windowId);
           if (message.action) await setPendingAction(message.action);
-          const opened = await openSidePanelForWindow(sender.tab?.windowId);
+          const opened = await opening;
           if (!opened && sender.tab?.id != null) {
             await chrome.tabs
               .sendMessage(sender.tab.id, { type: "OPEN_FLOATING_SIDEBAR" } satisfies RuntimeMessage)
